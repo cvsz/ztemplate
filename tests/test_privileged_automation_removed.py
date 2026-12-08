@@ -33,7 +33,7 @@ class PrivilegedAutomationRemovalTests(unittest.TestCase):
                 self.assertNotIn("secrets.POLIEDBC_PAT", source)
                 self.assertNotIn("secrets.GPG_SIGNING_KEY", source)
                 self.assertNotIn("secrets.GPG_PASSPHRASE", source)
-                self.assertNotRegex(source, re.compile(r"gh\\s+pr\\s+review\\s+--approve"))
+                self.assertNotRegex(source, re.compile(r"gh\s+pr\s+review\s+--approve"))
 
     def test_shell_scripts_do_not_retrieve_reviewer_or_gpg_secrets(self):
         for path in SCRIPTS.rglob("*.sh"):
