@@ -8,6 +8,17 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 SCRIPTS = ROOT / "scripts"
 
 
+def has_portfolio_mutation_pattern(source):
+    enumerates_repositories = re.search(
+        r"gh\\s+api\\s+(?:--paginate\\s+)?(?:user/repos|users/[^\\s]+/repos|orgs/[^\\s]+/repos)",
+        source,
+    )
+    clones_repositories = re.search(r"(?:gh\\s+repo\\s+clone|git\\s+clone)", source)
+    pushes_branches = re.search(r"git\\s+push", source)
+    creates_pull_requests = re.search(r"gh\\s+pr\\s+create", source)
+    return all((enumerates_repositories, clones_repositories, pushes_branches, creates_pull_requests))
+
+
 class PrivilegedAutomationRemovalTests(unittest.TestCase):
     def test_legacy_privileged_artifacts_are_absent(self):
         forbidden_paths = (
@@ -33,7 +44,10 @@ class PrivilegedAutomationRemovalTests(unittest.TestCase):
                 self.assertNotIn("secrets.POLIEDBC_PAT", source)
                 self.assertNotIn("secrets.GPG_SIGNING_KEY", source)
                 self.assertNotIn("secrets.GPG_PASSPHRASE", source)
-                self.assertNotRegex(source, re.compile(r"gh\s+pr\s+review\s+--approve"))
+                self.assertNotRegex(source, re.compile(r"gh\\s+pr\\s+review\\s+--approve"))
+                self.assertNotRegex(source, re.compile(r"gh\\s+secret\\s+set"))
+                self.assertNotIn("/actions/secrets", source)
+                self.assertFalse(has_portfolio_mutation_pattern(source))
 
     def test_shell_scripts_do_not_retrieve_reviewer_or_gpg_secrets(self):
         for path in SCRIPTS.rglob("*.sh"):
@@ -41,6 +55,9 @@ class PrivilegedAutomationRemovalTests(unittest.TestCase):
             with self.subTest(script=path.relative_to(ROOT).as_posix()):
                 self.assertNotIn("POLIEDBC_PAT", source)
                 self.assertNotIn("GPG_PASSPHRASE", source)
+                self.assertNotRegex(source, re.compile(r"gh\\s+secret\\s+set"))
+                self.assertNotIn("/actions/secrets", source)
+                self.assertFalse(has_portfolio_mutation_pattern(source))
 
     def test_independent_review_workflow_is_request_only(self):
         path = WORKFLOWS / "request-independent-review.yml"
