@@ -10,12 +10,12 @@ SCRIPTS = ROOT / "scripts"
 
 def has_portfolio_mutation_pattern(source):
     enumerates_repositories = re.search(
-        r"gh\\s+api\\s+(?:--paginate\\s+)?(?:user/repos|users/[^\\s]+/repos|orgs/[^\\s]+/repos)",
+        r"gh\s+api\s+(?:--paginate\s+)?(?:user/repos|users/[^\s]+/repos|orgs/[^\s]+/repos)",
         source,
     )
-    clones_repositories = re.search(r"(?:gh\\s+repo\\s+clone|git\\s+clone)", source)
-    pushes_branches = re.search(r"git\\s+push", source)
-    creates_pull_requests = re.search(r"gh\\s+pr\\s+create", source)
+    clones_repositories = re.search(r"(?:gh\s+repo\s+clone|git\s+clone)", source)
+    pushes_branches = re.search(r"git\s+push", source)
+    creates_pull_requests = re.search(r"gh\s+pr\s+create", source)
     return all((enumerates_repositories, clones_repositories, pushes_branches, creates_pull_requests))
 
 
@@ -44,8 +44,8 @@ class PrivilegedAutomationRemovalTests(unittest.TestCase):
                 self.assertNotIn("secrets.POLIEDBC_PAT", source)
                 self.assertNotIn("secrets.GPG_SIGNING_KEY", source)
                 self.assertNotIn("secrets.GPG_PASSPHRASE", source)
-                self.assertNotRegex(source, re.compile(r"gh\\s+pr\\s+review\\s+--approve"))
-                self.assertNotRegex(source, re.compile(r"gh\\s+secret\\s+set"))
+                self.assertNotRegex(source, re.compile(r"gh\s+pr\s+review\s+--approve"))
+                self.assertNotRegex(source, re.compile(r"gh\s+secret\s+set"))
                 self.assertNotIn("/actions/secrets", source)
                 self.assertFalse(has_portfolio_mutation_pattern(source))
 
@@ -55,7 +55,7 @@ class PrivilegedAutomationRemovalTests(unittest.TestCase):
             with self.subTest(script=path.relative_to(ROOT).as_posix()):
                 self.assertNotIn("POLIEDBC_PAT", source)
                 self.assertNotIn("GPG_PASSPHRASE", source)
-                self.assertNotRegex(source, re.compile(r"gh\\s+secret\\s+set"))
+                self.assertNotRegex(source, re.compile(r"gh\s+secret\s+set"))
                 self.assertNotIn("/actions/secrets", source)
                 self.assertFalse(has_portfolio_mutation_pattern(source))
 
